@@ -56,7 +56,7 @@ export class Tile {
 		}
 		if (thumbKey === null) {
 			// An image shows its original; a video or PDF with no thumbnail shows an icon.
-			if (media.kind === 'image') img.src = media.src;
+			if (media.kind === 'image') img.src = media.url;
 			else this.showIcon(media.kind);
 			return;
 		}
@@ -73,9 +73,9 @@ export class Tile {
 		// The tile may have moved on to other media meanwhile.
 		if (this.src !== media.src || this.thumbKey !== thumbKey) return;
 		if (url) img.src = url;
-		else if (media.kind === 'image') img.src = media.src;
+		else if (media.kind === 'image') img.src = media.url;
 		else if (!hdr) this.showIcon(media.kind);
-		if (hdr && media.kind === 'video') this.showHdrPoster(media.src);
+		if (hdr && media.kind === 'video') this.showHdrPoster(media.url);
 	}
 
 	/**

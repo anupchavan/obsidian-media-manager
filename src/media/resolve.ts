@@ -15,8 +15,13 @@ export { mediaKindOf } from './kinds';
 
 export interface MediaSource {
 	kind: MediaKind;
-	/** URL the browser loads: a resource path for vault files, the URL itself for remote media. */
+	/**
+	 * Identifies the media, and keys its cached size and thumbnails: a resource
+	 * path for vault files, the URL as written for remote media.
+	 */
 	src: string;
+	/** URL the browser loads: `src`, or a signed link for media in a private bucket. */
+	url: string;
 	/** The vault file, when the media lives in the vault. */
 	file: TFile | null;
 }
@@ -56,7 +61,20 @@ function fromFile(app: App, file: TFile | null): MediaSource | null {
 	if (!file) return null;
 	const kind = mediaKindOf(file.extension);
 	if (!kind) return null;
-	return { kind, src: app.vault.getResourcePath(file), file };
+	const src = app.vault.getResourcePath(file);
+	return { kind, src, url: src, file };
+}
+
+/**
+ * A link the browser can load for remote media. Media in a private S3 bucket
+ * needs a signed link, which the Bucket media plugin makes when it is
+ * enabled; its links stay the same all day, so the browser cache still works.
+ * Plugins have no public way to call each other, so this reads `app.plugins`.
+ */
+function loadableUrl(app: App, url: string): string {
+	const plugins = (app as App & { plugins?: { getPlugin(id: string): unknown } }).plugins;
+	const bucketMedia = plugins?.getPlugin('bucket-media') as { signUrl?: (url: string) => string } | null | undefined;
+	return typeof bucketMedia?.signUrl === 'function' ? bucketMedia.signUrl(url) : url;
 }
 
 /**
@@ -117,11 +135,8 @@ export function resolveMediaText(
 			const kind = mediaKindOf(extensionOf(path));
 			// PDFs are read through the vault, so only vault PDFs are shown.
 			if (!kind || kind === 'pdf') return null;
-			return {
-				kind,
-				src: Platform.resourcePathPrefix + url.slice('file:///'.length),
-				file: null,
-			};
+			const src = Platform.resourcePathPrefix + url.slice('file:///'.length);
+			return { kind, src, url: src, file: null };
 		}
 		let pathname: string;
 		try {
@@ -131,7 +146,7 @@ export function resolveMediaText(
 		}
 		const kind = remoteKindOf(pathname);
 		if (!kind) return null;
-		return { kind, src: url, file: null };
+		return { kind, src: url, url: loadableUrl(app, url), file: null };
 	}
 
 	if (parsed.linkpath) {

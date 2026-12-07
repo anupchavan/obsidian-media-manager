@@ -191,14 +191,14 @@ export class Thumbnails {
 		natural: Size | undefined,
 		bucket: number,
 	): Promise<{ blob: Blob | null; hdr: boolean }> {
-		if (media.kind === 'video') return posterFrame(media.src, bucket);
+		if (media.kind === 'video') return posterFrame(media.url, bucket);
 		if (media.kind === 'pdf') {
 			const blob = media.file ? await renderFirstPage(this.app, media.file, bucket, QUALITY) : null;
 			return { blob, hdr: false };
 		}
 		const buffer = media.file
 			? await this.app.vault.readBinary(media.file)
-			: (await requestUrl({ url: media.src })).arrayBuffer;
+			: (await requestUrl({ url: media.url })).arrayBuffer;
 		// The SDR copy is made even for HDR photos, so turning the HDR setting
 		// off (or moving to an SDR display) has a thumbnail to show.
 		const hdr = isHdrHeader(new Uint8Array(buffer, 0, Math.min(buffer.byteLength, HEADER_BYTES)));

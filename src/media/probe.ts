@@ -11,13 +11,13 @@ import { MediaSource } from './resolve';
  * - anything else: the decoded image.
  */
 export async function probeSize(app: App, media: MediaSource): Promise<Size | null> {
-	if (media.kind === 'video') return withTimeout(videoSize(media.src));
+	if (media.kind === 'video') return withTimeout(videoSize(media.url));
 	if (media.kind === 'pdf') return media.file ? withTimeout(pdfSize(app, media.file)) : null;
 	if (media.file) {
 		const size = await withTimeout(headerSize(app, media.file));
 		if (size) return size;
 	}
-	return withTimeout(imageSize(media.src));
+	return withTimeout(imageSize(media.url));
 }
 
 /** Gives up on slow remote media so the queue keeps moving. */

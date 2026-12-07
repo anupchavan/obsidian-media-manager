@@ -441,12 +441,12 @@ export class GalleryView extends BasesView {
 		if (!item) return;
 		this.zoomIndex = tile.index;
 		this.plugin.stepper = this;
-		const { kind, src } = item.media;
+		const { kind, src, url } = item.media;
 		const size = this.sizes.get(src);
 		const el = tile.el;
 		this.zoom?.open(
 			el,
-			{ kind, src, width: size?.width ?? 0, height: size?.height ?? 0, file: item.media.file, sourcePath: item.file.path },
+			{ kind, src: url, width: size?.width ?? 0, height: size?.height ?? 0, file: item.media.file, sourcePath: item.file.path },
 			{
 				// A decoded original goes straight in, without the thumbnail first.
 				shown: decoded ? null : tile.image,
@@ -488,7 +488,7 @@ export class GalleryView extends BasesView {
 		const token = ++this.stepToken;
 		if (item.media.kind === 'image') {
 			const img = createEl('img');
-			img.src = item.media.src;
+			img.src = item.media.url;
 			try {
 				await img.decode();
 			} catch {
@@ -528,7 +528,7 @@ export class GalleryView extends BasesView {
 			this.preview?.stop();
 			return;
 		}
-		this.preview?.schedule(tileEl, item.media.src);
+		this.preview?.schedule(tileEl, item.media.url);
 	}
 
 	private tileFor(el: Element): Tile | null {

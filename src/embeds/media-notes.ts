@@ -73,7 +73,7 @@ export class MediaNoteEmbeds extends Component {
 				const factory = registry[extension.toLowerCase()];
 				if (typeof factory === 'function') {
 					if (media.file) return factory.call(this, context, media.file, '');
-					return fromWeb(factory.call(this, context, file, ''), file, media.src);
+					return fromWeb(factory.call(this, context, file, ''), file, media.url);
 				}
 			}
 			return original.call(this, context, file, subpath);
